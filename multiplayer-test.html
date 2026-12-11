@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Son of the Arena — Test coopératif</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#13110e;color:#f5e5c4;font:16px system-ui,sans-serif;min-height:100vh;padding:20px}main{max-width:480px;margin:auto}h1{font: bold 32px Georgia,serif;color:#d6b06b;text-align:center;margin:15px 0 5px}h2{font: bold 22px Georgia,serif;color:#d6b06b;margin:0 0 12px}.sub{text-align:center;color:#bfaa8b;margin-bottom:24px}.card{border:1px solid #6c5638;background:#211c15;border-radius:12px;padding:18px;margin:14px 0}button,input,select{font:inherit;border:1px solid #a68a56;background:#30271b;color:#f5e5c4;border-radius:8px;min-height:44px;padding:10px;width:100%;margin:5px 0}button{cursor:pointer;font-weight:bold}button:disabled{opacity:.45;cursor:default}#code{font: bold 34px monospace;letter-spacing:5px;text-align:center;color:#e5c681;margin:12px 0}#status{white-space:pre-wrap;overflow-wrap:anywhere}#players{padding:0;list-style:none}#players li{padding:10px 0;border-bottom:1px solid #594b38}small{color:#c6b59b}a{color:#d6b06b}input{letter-spacing:2px}.ok{color:#a7d7a1}.error{color:#ff9e8d}[hidden]{display:none!important}
+</style></head>
+<body><main><h1>SON OF THE ARENA</h1><p class="sub">Test technique — coopération à deux joueurs</p>
+<section class="card"><h2>Serveur</h2><p id="health">Vérification…</p><button id="check">Tester le serveur</button></section>
+<section class="card" id="entry"><h2>Salon privé</h2><button id="create">Créer une partie</button><label for="joinCode">Code de l'hôte</label><input id="joinCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000"><button id="join">Rejoindre une partie</button></section>
+<section class="card" id="lobby" hidden><h2>Salon</h2><div id="code"></div><button id="copy">Copier le code</button><p id="role"></p><ul id="players"></ul><label for="hero">Personnage</label><select id="hero"><option value="trax">Trax</option><option value="archer">Aquilus</option><option value="axe">Brutus</option></select><button id="ready">Prêt</button><button id="start" hidden disabled>Lancer le test</button><button id="leave">Quitter le salon</button></section>
+<section class="card" aria-live="polite"><h2>État</h2><p id="status">Crée un salon sur un téléphone, puis rejoins-le depuis le second.</p><small>Ce prototype valide les salons et la communication. Les combats ne sont pas encore synchronisés.</small></section>
+<p><a href="./index.html">Retour au jeu solo</a></p><small>© 2026 Carmignani Manuel — Tous droits réservés.</small></main>
+<script type="module">
+const BASE="https://son-of-the-arena-multiplayer.carmignani-933k.workers.dev";
+const $=id=>document.getElementById(id);
+let socket=null, myId=null, myRole=null, currentCode="", ready=false, started=false, roster=[], busy=false;
+const heroes={trax:"Trax",archer:"Aquilus",axe:"Brutus"};
+function status(s,bad=false){$("status").textContent=s;$("status").className=bad?"error":"";}
+function healthMsg(s,ok){$("health").textContent=s;$("health").className=ok?"ok":"error";}
+async function check(){try{const r=await fetch(BASE+"/health",{cache:"no-store"});const d=await r.json();if(!r.ok||d.status!=="ok"||d.phase!=="lobby")throw Error("Réponse inattendue");healthMsg("Serveur en ligne — "+d.maxPlayers+" joueurs.",true);}catch(e){healthMsg("Serveur non vérifié : "+e.message,false);}}
+function lock(v){busy=v;$("create").disabled=v;$("join").disabled=v;}
+function reset(){socket=null;myId=null;myRole=null;currentCode="";ready=false;started=false;roster=[];$("entry").hidden=false;$("lobby").hidden=true;$("hero").value="trax";lock(false);}
+function send(msg){if(socket?.readyState!==WebSocket.OPEN){status("Connexion indisponible.",true);return;}socket.send(JSON.stringify(msg));}
+function render(){const self=roster.find(p=>p.id===myId);if(self){ready=self.ready;$("hero").value=self.hero;started=self.started;}const list=$("players");list.replaceChildren();for(const p of roster){const li=document.createElement("li");li.textContent=(p.role==="host"?"Hôte":"Invité")+(p.id===myId?" (toi)":"")+" — "+(heroes[p.hero]||"?")+" — "+(p.ready?"Prêt":"En attente");list.append(li);}$("ready").textContent=ready?"Annuler Prêt":"Prêt";$("ready").disabled=started||!self;$("hero").disabled=started||!self;$("start").hidden=myRole!=="host";$("start").disabled=started||roster.length!==2||!roster.every(p=>p.ready);}
+function connect(code,token){const url=new URL(BASE.replace(/^https:/,"wss:")+"/rooms/"+code+"/ws");if(token)url.searchParams.set("hostToken",token);const ws=new WebSocket(url);socket=ws;currentCode=code;let welcomed=false;status("Connexion au salon…");const timeout=setTimeout(()=>{if(socket===ws&&!welcomed){ws.close();reset();status("Connexion trop longue. Réessaie.",true);}},12000);
+ws.onmessage=e=>{if(socket!==ws)return;let d;try{d=JSON.parse(e.data);}catch{return;}if(d.type==="welcome"){welcomed=true;clearTimeout(timeout);myId=d.id;myRole=d.role;$("code").textContent=code;$("role").textContent=myRole==="host"?"Tu es l’hôte.":"Tu es l’invité.";$("entry").hidden=true;$("lobby").hidden=false;status("Connecté au salon "+code+".");}else if(d.type==="lobby"){roster=d.players;render();}else if(d.type==="lobby_test_started"){started=true;render();status("TEST RÉUSSI : les deux joueurs ont reçu le signal de départ.");}else if(d.type==="room_closed"){status("Salon fermé par le départ de l’hôte.",true);}else if(d.type==="error"){status("Action refusée : "+d.error,true);}};
+ws.onerror=()=>{if(socket===ws)status("Connexion impossible : salon absent, complet ou serveur indisponible.",true);};
+ws.onclose=()=>{clearTimeout(timeout);if(socket!==ws)return;reset();status(welcomed?"Connexion au salon terminée.":"Échec de connexion. Vérifie le code et la présence de l’hôte.",!welcomed);};}
+$("check").onclick=check;
+$("create").onclick=async()=>{if(busy)return;lock(true);try{const r=await fetch(BASE+"/rooms",{method:"POST"});const d=await r.json();if(!r.ok||!d.code||!d.hostToken)throw Error(d.error||"Création impossible");connect(d.code,d.hostToken);}catch(e){reset();status("Erreur : "+e.message,true);}};
+$("join").onclick=()=>{if(busy)return;const code=$("joinCode").value.trim();if(!/^\d{6}$/.test(code)){status("Entre un code à 6 chiffres.",true);return;}lock(true);connect(code);};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(currentCode);status("Code copié.");}catch{status("Code à partager : "+currentCode);}};
+$("hero").onchange=()=>send({type:"hero",hero:$("hero").value});
+$("ready").onclick=()=>send({type:"ready",ready:!ready});
+$("start").onclick=()=>send({type:"start"});
+$("leave").onclick=()=>{const ws=socket;reset();if(ws)ws.close(1000,"Leave");status("Salon quitté.");};
+check();
+</script></body></html>
