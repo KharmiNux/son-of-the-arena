@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Son of the Arena — Test coopératif</title>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Son of the Arena — Test coopératif</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#13110e;color:#f5e5c4;font:16px system-ui,sans-serif;min-height:100vh;padding:20px}main{max-width:480px;margin:auto}h1{font: bold 32px Georgia,serif;color:#d6b06b;text-align:center;margin:15px 0 5px}h2{font: bold 22px Georgia,serif;color:#d6b06b;margin:0 0 12px}.sub{text-align:center;color:#bfaa8b;margin-bottom:24px}.card{border:1px solid #6c5638;background:#211c15;border-radius:12px;padding:18px;margin:14px 0}button,input,select{font:inherit;border:1px solid #a68a56;background:#30271b;color:#f5e5c4;border-radius:8px;min-height:44px;padding:10px;width:100%;margin:5px 0}button{cursor:pointer;font-weight:bold}button:disabled{opacity:.45;cursor:default}#code{font: bold 34px monospace;letter-spacing:5px;text-align:center;color:#e5c681;margin:12px 0}#status{white-space:pre-wrap;overflow-wrap:anywhere}#players{padding:0;list-style:none}#players li{padding:10px 0;border-bottom:1px solid #594b38}small{color:#c6b59b}a{color:#d6b06b}input{letter-spacing:2px}.ok{color:#a7d7a1}.error{color:#ff9e8d}[hidden]{display:none!important}
 
@@ -7,6 +7,46 @@
 
 /* Mobile combat: no text selection, touch callout or browser zoom. */
 #arena,#arena *,#arena *::before,#arena *::after{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent;touch-action:none;overscroll-behavior:none;}#arena button,#arena button *,#stick2,#stick2 *{-webkit-user-drag:none;}main button,main button *{touch-action:manipulation;-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent;}main input{font-size:16px;}
+
+/* Same combat thumb positions as solo; responsive safe-area layout. */
+body{padding:max(16px,calc(env(safe-area-inset-top) + 8px)) max(16px,calc(env(safe-area-inset-right) + 8px)) max(16px,calc(env(safe-area-inset-bottom) + 8px)) max(16px,calc(env(safe-area-inset-left) + 8px));}
+#arena{--pad-l:max(12px,calc(env(safe-area-inset-left) + 8px));--pad-r:max(12px,calc(env(safe-area-inset-right) + 8px));--pad-b:max(15px,calc(env(safe-area-inset-bottom) + 8px));--pad-t:max(8px,calc(env(safe-area-inset-top) + 5px));--joy-size:clamp(98px,29vw,122px);--primary:clamp(70px,20vw,86px);--secondary:clamp(55px,16vw,68px);--action-gap:8px;touch-action:pan-y;}
+#stick2{left:var(--pad-l);bottom:var(--pad-b);width:var(--joy-size);height:var(--joy-size);touch-action:none;}
+#knob2{left:calc(50% - 18px);top:calc(50% - 18px);}
+#controls2{right:var(--pad-r);bottom:var(--pad-b);grid-template-columns:var(--secondary) var(--primary);grid-template-rows:var(--secondary) var(--primary);gap:var(--action-gap);align-items:center;justify-items:center;pointer-events:none;}
+#controls2 button{width:var(--secondary);height:var(--secondary);min-width:0;min-height:0;padding:2px;line-height:1.12;border-radius:50%;font-size:clamp(8px,2.5vw,10px);font-weight:750;pointer-events:auto;background:radial-gradient(circle at 35% 25%,#624d34f0,#30291fe8 65%,#1d1915e8);border:2px solid #ba925a;box-shadow:0 2px 6px #000b,inset 0 0 0 2px #241b13;}
+#controls2 #atk2{grid-column:2;grid-row:2;width:var(--primary);height:var(--primary);font-size:clamp(10px,2.8vw,13px);background:radial-gradient(circle at 35% 25%,#85553aee,#4b291fee 60%,#281b16ee);border-color:#e0bb7a;}
+#controls2 #guard2{grid-column:1;grid-row:2;}
+#controls2 #special2{grid-column:2;grid-row:1;}
+#controls2 #revive2{grid-column:1;grid-row:1;}
+#controls2 button:active{filter:brightness(1.3);transform:scale(.97);}
+#hud2{top:var(--pad-t);left:var(--pad-l);right:var(--pad-r);}
+#hud2 div{max-width:calc(100% - 80px);font-size:clamp(10px,3vw,13px);line-height:1.25;padding:6px;}
+#quitGame{min-height:44px;}
+#overlay2,#overlay2 *{touch-action:pan-y;}
+#overlay2{overflow-y:auto;align-items:safe center;padding:var(--pad-t) var(--pad-r) var(--pad-b) var(--pad-l);}
+#overlay2 .card{margin:auto;min-width:0;}
+#overlay2 button{touch-action:manipulation;}
+@media (orientation:landscape){
+ #arena{--pad-l:max(14px,calc(env(safe-area-inset-left) + 9px));--pad-r:max(14px,calc(env(safe-area-inset-right) + 9px));--pad-b:max(10px,calc(env(safe-area-inset-bottom) + 6px));--joy-size:clamp(94px,29vh,120px);--primary:clamp(62px,19vh,82px);--secondary:clamp(50px,15vh,64px);--action-gap:7px;}
+ #controls2 button{font-size:clamp(8px,2.4vh,10px);}
+ #controls2 #atk2{font-size:clamp(10px,2.8vh,13px);}
+ #hud2 div{font-size:clamp(10px,3vh,12px);max-width:45%;}
+ #overlay2 .card{max-width:440px;padding:10px 14px;}
+ #overlay2 h2{font-size:19px;margin:0 0 5px;}
+ #overlay2 p{font-size:13px;margin:5px 0;}
+ #boons2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;}
+ #boons2 button{font-size:12px;padding:5px;margin:0;min-width:0;}
+ #confirmBoon{grid-column:1/-1;}
+}
+@media (orientation:landscape) and (max-height:300px){
+ #arena{--primary:58px;--secondary:46px;--joy-size:94px;--action-gap:6px;--pad-b:max(6px,env(safe-area-inset-bottom));}
+ #hud2 div{font-size:10px;padding:4px;}
+}
+@media (orientation:portrait) and (max-width:340px){
+ #arena{--pad-l:max(8px,env(safe-area-inset-left));--pad-r:max(8px,env(safe-area-inset-right));--joy-size:98px;--primary:64px;--secondary:52px;--action-gap:6px;}
+}
+
 </style></head>
 <body><main><h1>SON OF THE ARENA</h1><p class="sub">Coopération 2 à 4 joueurs — BÊTA V3</p>
 <section class="card"><h2>Serveur</h2><p id="health">Vérification…</p><button id="check">Tester le serveur</button></section>
