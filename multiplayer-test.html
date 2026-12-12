@@ -6,14 +6,14 @@
 <body><main><h1>SON OF THE ARENA</h1><p class="sub">Test technique — coopération à deux joueurs</p>
 <section class="card"><h2>Serveur</h2><p id="health">Vérification…</p><button id="check">Tester le serveur</button></section>
 <section class="card" id="entry"><h2>Salon privé</h2><button id="create">Créer une partie</button><label for="joinCode">Code de l'hôte</label><input id="joinCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000"><button id="join">Rejoindre une partie</button></section>
-<section class="card" id="lobby" hidden><h2>Salon</h2><div id="code"></div><button id="copy">Copier le code</button><p id="role"></p><ul id="players"></ul><label for="hero">Personnage</label><select id="hero"><option value="trax">Trax</option><option value="archer">Aquilus</option><option value="axe">Brutus</option></select><button id="ready">Prêt</button><button id="start" hidden disabled>Lancer le test</button><button id="leave">Quitter le salon</button></section>
+<section class="card" id="lobby" hidden><h2>Salon</h2><div id="code"></div><button id="copy">Copier le code</button><p id="role"></p><ul id="players"></ul><label for="hero">Personnage</label><select id="hero"><option value="trax">Trax</option><option value="archer">Sagittarius</option><option value="axe">Brutus</option></select><button id="ready">Prêt</button><button id="start" hidden disabled>Lancer le test</button><button id="leave">Quitter le salon</button></section>
 <section class="card" aria-live="polite"><h2>État</h2><p id="status">Crée un salon sur un téléphone, puis rejoins-le depuis le second.</p><small>Ce prototype valide les salons et la communication. Les combats ne sont pas encore synchronisés.</small></section>
 <p><a href="./index.html">Retour au jeu solo</a></p><small>© 2026 Carmignani Manuel — Tous droits réservés.</small></main>
 <script type="module">
 const BASE="https://son-of-the-arena-multiplayer.carmignani-933k.workers.dev";
 const $=id=>document.getElementById(id);
 let socket=null, myId=null, myRole=null, currentCode="", ready=false, started=false, roster=[], busy=false;
-const heroes={trax:"Trax",archer:"Aquilus",axe:"Brutus"};
+const heroes={trax:"Trax",archer:"Sagittarius",axe:"Brutus"};
 function status(s,bad=false){$("status").textContent=s;$("status").className=bad?"error":"";}
 function healthMsg(s,ok){$("health").textContent=s;$("health").className=ok?"ok":"error";}
 async function check(){try{const r=await fetch(BASE+"/health",{cache:"no-store"});const d=await r.json();if(!r.ok||d.status!=="ok"||d.phase!=="lobby")throw Error("Réponse inattendue");healthMsg("Serveur en ligne — "+d.maxPlayers+" joueurs.",true);}catch(e){healthMsg("Serveur non vérifié : "+e.message,false);}}
