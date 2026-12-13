@@ -1,0 +1,40 @@
+name: Static Pages
+on:
+  push:
+    branches: [main, pages-static-validation]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: static-pages-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stage and verify distribution
+        run: |
+          mkdir -p _site
+          cp -- *.html LICENSE README.md _site/
+          test -s _site/index.html
+          grep -q 'BÊTA 1' _site/index.html
+          for f in *.html; do cmp "$f" "_site/$f"; done
+          touch _site/.nojekyll
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
