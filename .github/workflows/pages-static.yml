@@ -19,6 +19,9 @@ jobs:
         run: |
           mkdir -p _site
           cp -- *.html LICENSE README.md _site/
+          cp -R assets _site/assets
+          test -s _site/assets/vendor/three.module.min.js
+          test -s _site/assets/vendor/THREE-LICENSE.txt
           test -s _site/index.html
           grep -q 'BÊTA 1' _site/index.html
           for f in *.html; do cmp "$f" "_site/$f"; done
