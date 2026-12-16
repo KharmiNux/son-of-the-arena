@@ -352,7 +352,7 @@ body:not(.title-mode) #pauseGame{width:60px!important;height:32px!important;font
  body:not(.title-mode):not(.cinematic-mode) #hud{top:var(--pad-t)!important;align-items:start!important}
  body:not(.title-mode) #traxVitals{height:auto}
  body.endless-mode:not(.title-mode) #wave:not([hidden]){align-items:flex-end;text-align:right;justify-content:flex-start;white-space:nowrap;gap:2px;padding:5px 6px!important;font-size:clamp(8px,2.4vw,11px);background:linear-gradient(115deg,#31251cf5,#17130ff5);box-shadow:0 2px 6px #0007}
- body.endless-mode:not(.title-mode) #wave strong{font:bold clamp(11px,3.2vw,15px) Georgia;letter-spacing:.07em}
+ body.endless-mode:not(.title-mode) #wave strong{display:block;align-self:stretch;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;text-align:right;font:bold clamp(10px,2.9vw,13px)/1.15 Georgia;letter-spacing:.02em}
  body.endless-mode:not(.title-mode) #wave small{font-size:clamp(8px,2.1vw,10px)}
  body:not(.title-mode) #bossCombatHud{top:calc(var(--pad-t) + 37px)!important}
 }
