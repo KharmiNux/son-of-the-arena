@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "models": {
+    "g1-fixture": {
+      "path": "models/fixture.gltf",
+      "height": 2,
+      "license": "Original technical test fixture; not game art"
+    }
+  }
+}
