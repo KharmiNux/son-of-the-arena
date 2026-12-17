@@ -1,10 +1,1 @@
-{
-  "version": 1,
-  "models": {
-    "g1-fixture": {
-      "path": "models/fixture.gltf",
-      "height": 2,
-      "license": "Original technical test fixture; not game art"
-    }
-  }
-}
+{"version":1,"models":{"g1-fixture":{"path":"models/fixture.gltf","height":2,"license":"Original technical test fixture; not game art"},"trax":{"path":"models/trax.glb?v=6a42d33df3aba5ac","height":2,"license":"Original Son of the Arena artwork. See LICENSE."}}}
